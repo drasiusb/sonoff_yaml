@@ -7,6 +7,7 @@
 |---|---|---|---|---|
 | `living-room-switch` | M5-3C-86 | Left | Middle | Right |
 | `wardrobe-switch` | M5-2C-86 | Ceiling Light | – | Shelf Light |
+| `bathroom-switch` | M5-3C-86 | Ceiling Light | Mirror Light | All Off (button only, relay unused) |
 
 #### Pinout
 | Function | 3-gang | 2-gang |

@@ -16,6 +16,9 @@
 # GPIO22    Relay Right  (unused)        + red LED Right
 # GPIO05    Blue status LED
 # GPIO18    PWM, background brightness of red LEDs when relay OFF
+#
+# TODO
+# - Button Left/Middle/Right sensors: make internal: true (only On while held, useless in HA)
 substitutions:
   device_name: "bathroom-switch"
 

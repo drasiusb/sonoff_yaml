@@ -22,7 +22,6 @@
 # TODO
 # - After first flash: check buttons toggle on PRESS, not release
 #   (3-gang uses inverted: true; the 2-gang example on the devices page says false)
-# - Double click / long press as HA events
 substitutions:
   device_name: "wardrobe-switch"
 

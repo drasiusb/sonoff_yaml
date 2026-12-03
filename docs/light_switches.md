@@ -1,7 +1,27 @@
 # sonoff_yaml
 
-#### Test target
-[Sonoff M5 SwitchMan 3-Gang](https://devices.esphome.io/devices/Sonoff-M5)
+#### Hardware
+[Sonoff M5 SwitchMan](https://devices.esphome.io/devices/Sonoff-M5), 2-gang and 3-gang
+
+| Device | Model | Left | Middle | Right |
+|---|---|---|---|---|
+| `living-room-switch` | M5-3C-86 | Left | Middle | Right |
+| `wardrobe-switch` | M5-2C-86 | Ceiling Light | – | Shelf Light |
+
+#### Pinout
+| Function | 3-gang | 2-gang |
+|---|---|---|
+| Button Left | GPIO04 | GPIO04 |
+| Button Middle | GPIO00 | – |
+| Button Right | GPIO15 | GPIO15 |
+| Relay Left (+ red LED) | GPIO23 | GPIO23 |
+| Relay Middle (+ red LED) | GPIO19 | – |
+| Relay Right | GPIO22 (+ red LED) | GPIO19 |
+| Red LED Right | (wired to relay) | GPIO22, separate output |
+| Status LED (blue) | GPIO05 | GPIO05 |
+| Background LED PWM | GPIO18 | GPIO18 |
+
+On the 2-gang there is no button on GPIO00: pull GPIO00 to GND on the flash header to enter flash mode.
 
 #### Connections
 Flash once over USB-TTL (3.3V!) with the switch disconnected from mains:

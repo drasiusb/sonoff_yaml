@@ -1,0 +1,212 @@
+# Hardware Sonoff M5 SwitchMan 3-Gang (M5-3C-86, NOT the Matter "W" version)
+#
+# USB-TTL       <---->    SONOFF (flash header)
+# 3v3                     3V3
+# GND                     GND
+# TX                      RX
+# RX                      TX
+# Hold MIDDLE button (GPIO00) while powering up = flash mode
+#
+# Pin       Function
+# GPIO04    Button Left   -> Ceiling Light
+# GPIO00    Button Middle -> HA event "Corridor Light" only (virtual, also BOOT)
+# GPIO15    Button Right  -> Ceiling Light off + HA event "Flat Off"
+# GPIO23    Relay Left   (Ceiling Light) + red LED Left
+# GPIO19    Relay Middle (not connected) + red LED Middle -> LED shows corridor light state
+#           (LED is hardwired to the relay, so the relay clicks when the corridor light changes)
+# GPIO22    Relay Right  (not connected, not defined) + red LED Right
+# GPIO05    Blue status LED
+# GPIO18    PWM, background brightness of red LEDs when relay OFF
+#
+# HA automations to set up:
+# - event.hall_switch_corridor_light -> toggle the corridor light
+# - event.hall_switch_flat_off       -> turn off everything in the flat
+# When the corridor light is installed: name its entity light.corridor_ceiling_light,
+# or change corridor_light_entity below and reflash.
+#
+# TODO
+# - Button Left/Middle/Right sensors: make internal: true (only On while held, useless in HA)
+substitutions:
+  device_name: "hall-switch"
+  # Corridor light in HA (not installed yet). Middle LED mirrors its state.
+  # Until this entity exists the LED just stays at background glow.
+  corridor_light_entity: "light.corridor_ceiling_light"
+
+esphome:
+  name: ${device_name}
+  friendly_name: "Hall Switch"
+  area: "Hall"
+
+esp32:
+  board: esp32dev
+  framework:
+    type: arduino
+
+logger:
+
+api:
+  encryption:
+    key: !secret api_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_pass
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  fast_connect: true
+
+  ap:
+    ssid: ${device_name}-fix-me
+    password: !secret ap_password
+
+captive_portal:
+
+web_server:
+  port: 80
+
+#######################
+### Main Code Below ###
+#######################
+
+sensor:
+  - platform: wifi_signal
+    name: Wifi Signal Strength
+    update_interval: 90s
+    entity_category: "diagnostic"
+
+  - platform: uptime
+    name: Uptime
+    update_interval: 300s
+    entity_category: "diagnostic"
+
+text_sensor:
+  - platform: wifi_info
+    ssid:
+      name: Connected SSID
+    ip_address:
+      name: IP Address
+    dns_address:
+      name: DNS Address
+
+button:
+  - platform: restart
+    name: "Restart"
+
+status_led:
+  pin:
+    number: GPIO05
+    inverted: true
+
+output:
+  - platform: gpio
+    id: relay_left_out
+    pin: GPIO23
+
+  # Nothing connected; switched only to light the middle red LED
+  - platform: gpio
+    id: relay_middle_led
+    pin: GPIO19
+
+  - platform: ledc
+    id: led_background_pwm
+    pin: GPIO18
+    frequency: 1000 Hz
+
+light:
+  - platform: binary
+    name: "Ceiling Light"
+    id: ceiling_light
+    output: relay_left_out
+    icon: "mdi:ceiling-light"
+    restore_mode: RESTORE_DEFAULT_OFF
+
+  - platform: monochromatic
+    output: led_background_pwm
+    name: "Background Brightness"
+    # Always on after boot, so buttons glow faintly while relays are OFF.
+    # Brightness is kept across reboots; 40% when there is nothing saved yet.
+    restore_mode: RESTORE_AND_ON
+    initial_state:
+      state: true
+      brightness: 40%
+    icon: "mdi:led-outline"
+    entity_category: "config"
+
+binary_sensor:
+  - platform: status
+    name: "Status"
+
+  # Corridor light state from HA -> middle red LED (full) when on
+  - platform: homeassistant
+    id: corridor_light_state
+    entity_id: ${corridor_light_entity}
+    internal: true
+    on_state:
+      - if:
+          condition:
+            lambda: 'return x;'
+          then:
+            - output.turn_on: relay_middle_led
+          else:
+            - output.turn_off: relay_middle_led
+
+  - platform: gpio
+    name: "Button Left"
+    id: button_left
+    pin:
+      number: GPIO04
+      mode: INPUT_PULLUP
+      inverted: true
+    filters:
+      - delayed_on: 10ms
+    on_press:
+      - light.toggle: ceiling_light
+
+  - platform: gpio
+    name: "Button Middle"
+    id: button_middle
+    pin:
+      number: GPIO00
+      mode: INPUT_PULLUP
+      inverted: true
+    filters:
+      - delayed_on: 10ms
+    on_press:
+      - event.trigger:
+          id: corridor_light_event
+          event_type: "press"
+
+  - platform: gpio
+    name: "Button Right"
+    id: button_right
+    pin:
+      number: GPIO15
+      mode: INPUT_PULLUP
+      inverted: true
+    filters:
+      - delayed_on: 10ms
+    on_press:
+      - light.turn_off: ceiling_light
+      - event.trigger:
+          id: flat_off_event
+          event_type: "press"
+
+# Button events for HA automations (the switch itself controls only the hall ceiling light)
+event:
+  - platform: template
+    name: "Corridor Light"
+    id: corridor_light_event
+    device_class: button
+    icon: "mdi:light-switch"
+    event_types:
+      - "press"
+
+  - platform: template
+    name: "Flat Off"
+    id: flat_off_event
+    device_class: button
+    icon: "mdi:home-lightbulb-outline"
+    event_types:
+      - "press"

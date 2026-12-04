@@ -5,7 +5,7 @@
 
 | Device | Model | Left | Middle | Right |
 |---|---|---|---|---|
-| `living-room-switch` | M5-3C-86 | Left | Middle | Right |
+| `living-room-switch` | M5-3C-86 | Track Light Phase 1 | Track Light Phase 2 | All Off (button only, relay unused) |
 | `wardrobe-switch` | M5-2C-86 | Ceiling Light | – | Shelf Light |
 | `bathroom-switch` | M5-3C-86 | Ceiling Light | Mirror Light | All Off (button only, relay unused) |
 

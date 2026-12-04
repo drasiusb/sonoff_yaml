@@ -19,6 +19,7 @@
 #
 # TODO
 # - Button Left/Middle/Right sensors: make internal: true (only On while held, useless in HA)
+# - Re-enable Button Middle -> Mirror Light toggle once the mirror light is wired
 substitutions:
   device_name: "bathroom-switch"
 
@@ -121,7 +122,12 @@ light:
   - platform: monochromatic
     output: led_background_pwm
     name: "Background Brightness"
-    restore_mode: RESTORE_DEFAULT_OFF
+    # Always on after boot, so buttons glow faintly while relays are OFF.
+    # Brightness is kept across reboots; 40% when there is nothing saved yet.
+    restore_mode: RESTORE_AND_ON
+    initial_state:
+      state: true
+      brightness: 40%
     icon: "mdi:led-outline"
     entity_category: "config"
 
@@ -150,8 +156,10 @@ binary_sensor:
       inverted: true
     filters:
       - delayed_on: 10ms
-    on_press:
-      - light.toggle: mirror_light
+    # TEMP: nothing wired to the mirror relay yet, so the button does nothing.
+    # Restore when the mirror light is connected:
+    # on_press:
+    #   - light.toggle: mirror_light
 
   - platform: gpio
     name: "Button Right"

@@ -8,17 +8,16 @@
 # Hold MIDDLE button (GPIO00) while powering up = flash mode
 #
 # Pin       Function
-# GPIO04    Button Left
-# GPIO00    Button Middle (also BOOT)
-# GPIO15    Button Right
-# GPIO23    Relay Left   + red LED Left
-# GPIO19    Relay Middle + red LED Middle
-# GPIO22    Relay Right  + red LED Right
+# GPIO04    Button Left   -> Track Light Phase 1
+# GPIO00    Button Middle -> Track Light Phase 2 (also BOOT)
+# GPIO15    Button Right  -> All Off + HA event (right relay never used)
+# GPIO23    Relay Left   (Track Light Phase 1) + red LED Left
+# GPIO19    Relay Middle (Track Light Phase 2) + red LED Middle
+# GPIO22    Relay Right  + red LED Right (not defined, stays off)
 # GPIO05    Blue status LED (in left button)
 # GPIO18    PWM, background brightness of red LEDs when relay OFF
 #
 # TODO
-# - Rename relays to real lights (Left/Middle/Right)
 # - Decouple mode for smart bulbs (button -> HA event only)
 # - Double click / long press as HA events
 # - Document this journey
@@ -91,25 +90,6 @@ status_led:
     number: GPIO05
     inverted: true
 
-switch:
-  - platform: gpio
-    pin: GPIO23
-    name: "Left"
-    id: relay_left
-    restore_mode: RESTORE_DEFAULT_OFF
-
-  - platform: gpio
-    pin: GPIO19
-    name: "Middle"
-    id: relay_middle
-    restore_mode: RESTORE_DEFAULT_OFF
-
-  - platform: gpio
-    pin: GPIO22
-    name: "Right"
-    id: relay_right
-    restore_mode: RESTORE_DEFAULT_OFF
-
 binary_sensor:
   - platform: status
     name: "Status"
@@ -124,7 +104,7 @@ binary_sensor:
     filters:
       - delayed_on: 10ms
     on_press:
-      - switch.toggle: relay_left
+      - light.toggle: track_light_1
 
   - platform: gpio
     name: "Button Middle"
@@ -136,7 +116,7 @@ binary_sensor:
     filters:
       - delayed_on: 10ms
     on_press:
-      - switch.toggle: relay_middle
+      - light.toggle: track_light_2
 
   - platform: gpio
     name: "Button Right"
@@ -148,18 +128,60 @@ binary_sensor:
     filters:
       - delayed_on: 10ms
     on_press:
-      - switch.toggle: relay_right
+      - light.turn_off: track_light_1
+      - light.turn_off: track_light_2
+      - event.trigger:
+          id: all_off_event
+          event_type: "press"
+
+# HA entity event.living_room_switch_all_off, fires on every All Off press (for automations)
+event:
+  - platform: template
+    name: "All Off"
+    id: all_off_event
+    device_class: button
+    event_types:
+      - "press"
 
 output:
+  - platform: gpio
+    id: relay_left_out
+    pin: GPIO23
+
+  - platform: gpio
+    id: relay_middle_out
+    pin: GPIO19
+
   - platform: ledc
     id: led_background_pwm
     pin: GPIO18
     frequency: 1000 Hz
 
+# Relays exposed as lights so HA / Assist treat them as lights, not generic switches.
+# Both are ceiling track lights on a 3-phase track, using two of its circuits.
 light:
+  - platform: binary
+    name: "Track Light Phase 1"
+    id: track_light_1
+    output: relay_left_out
+    icon: "mdi:track-light"
+    restore_mode: RESTORE_DEFAULT_OFF
+
+  - platform: binary
+    name: "Track Light Phase 2"
+    id: track_light_2
+    output: relay_middle_out
+    icon: "mdi:track-light"
+    restore_mode: RESTORE_DEFAULT_OFF
+
   - platform: monochromatic
     output: led_background_pwm
     name: "Background Brightness"
-    restore_mode: RESTORE_DEFAULT_OFF
+    # Always on after boot, so buttons glow faintly while relays are OFF.
+    # Brightness is kept across reboots; 40% when there is nothing saved yet.
+    restore_mode: RESTORE_AND_ON
+    initial_state:
+      state: true
+      brightness: 40%
     icon: "mdi:led-outline"
     entity_category: "config"

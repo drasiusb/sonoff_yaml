@@ -7,6 +7,7 @@
 |---|---|---|---|---|
 | `living-room-switch` | M5-3C-86 | Track Light Phase 1 | Track Light Phase 2 | All Off (button only, relay unused) |
 | `wardrobe-switch` | M5-2C-86 | Ceiling Light | – | Shelf Light |
+| `hall-switch` | M5-3C-86 | Ceiling Light | Corridor Light (HA event; LED shows corridor light state) | Flat Off (hall light off + HA event, relay unused) |
 | `bathroom-switch` | M5-3C-86 | Ceiling Light | Mirror Light | All Off (button only, relay unused) |
 
 #### Pinout

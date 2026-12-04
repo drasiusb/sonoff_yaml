@@ -23,6 +23,7 @@
 # - After first flash: check buttons toggle on PRESS, not release
 #   (3-gang uses inverted: true; the 2-gang example on the devices page says false)
 # - Button Left/Right sensors: make internal: true (only On while held, useless in HA)
+# - Re-enable Button Right -> Shelf Light toggle once the shelf light is wired
 substitutions:
   device_name: "wardrobe-switch"
 
@@ -135,7 +136,12 @@ light:
   - platform: monochromatic
     output: led_background_pwm
     name: "Background Brightness"
-    restore_mode: RESTORE_DEFAULT_OFF
+    # Always on after boot, so buttons glow faintly while relays are OFF.
+    # Brightness is kept across reboots; 40% when there is nothing saved yet.
+    restore_mode: RESTORE_AND_ON
+    initial_state:
+      state: true
+      brightness: 40%
     icon: "mdi:led-outline"
     entity_category: "config"
 
@@ -164,5 +170,7 @@ binary_sensor:
       inverted: true
     filters:
       - delayed_on: 10ms
-    on_press:
-      - light.toggle: shelf_light
+    # TEMP: nothing wired to the shelf relay yet, so the button does nothing.
+    # Restore when the shelf light is connected:
+    # on_press:
+    #   - light.toggle: shelf_light

@@ -63,12 +63,12 @@ web_server:
 
 sensor:
   - platform: wifi_signal
-    name: ${device_name} Wifi Signal Strength
+    name: Wifi Signal Strength
     update_interval: 90s
     entity_category: "diagnostic"
 
   - platform: uptime
-    name: ${device_name} Uptime
+    name: Uptime
     update_interval: 300s
     entity_category: "diagnostic"
 

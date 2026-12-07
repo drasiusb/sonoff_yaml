@@ -13,7 +13,7 @@
 | [`bathroom-switch`](../bathroom-switch.yaml) | M5-3C-86 | Bathroom | Ceiling Light | Mirror Light (disabled, not wired yet) | All Off |
 | [`wardrobe-switch`](../wardrobe-switch.yaml) | M5-2C-86 | Wardrobe | Ceiling Light | – | Shelf Light (disabled, not wired yet) |
 
-"All Off" turns off this switch's lights and fires an HA event (`event.<device>_all_off`) for automations.
+"All Off" turns off this switch's lights and fires an HA event (`event.<area>_<device>_all_off`) for automations.
 
 #### Relays and red LEDs
 | Device | Relay Left | Relay Middle | Relay Right |
@@ -30,11 +30,11 @@ The red LEDs on the 3-gang are hardwired to the relays. To show another light's 
 #### HA entities and setup
 | Device | Events | HA setup |
 |---|---|---|
-| `living-room-switch` | `event.living_room_switch_all_off` | – |
-| `living-room-remote-switch` | `event.living_room_remote_switch_all_off` | ESPHome integration → device → Configure → tick "Allow the device to perform Home Assistant actions" (buttons do nothing without it). Controls `light.living_room_living_room_switch_track_light_phase_1/_2` (substitutions in the YAML) |
-| `kitchen-switch` | `event.kitchen_switch_all_off` | – |
-| `hall-switch` | `event.hall_switch_corridor_light`, `event.hall_switch_flat_off` | Automations: corridor event → toggle corridor light; flat off event → everything off. Corridor light entity expected as `light.corridor_ceiling_light` (substitution in the YAML) |
-| `bathroom-switch` | `event.bathroom_switch_all_off` | – |
+| `living-room-switch` | `event.living_room_living_room_switch_all_off` | – |
+| `living-room-remote-switch` | `event.living_room_living_room_remote_switch_all_off` | ESPHome integration → device → Configure → tick "Allow the device to perform Home Assistant actions" (buttons do nothing without it). Controls `light.living_room_living_room_switch_track_light_phase_1/_2` (substitutions in the YAML) |
+| `kitchen-switch` | `event.kitchen_kitchen_switch_all_off` | – |
+| `hall-switch` | `event.hall_hall_switch_corridor_light`, `event.hall_hall_switch_flat_off` | Automations: corridor event → toggle corridor light; flat off event → everything off. Corridor light entity expected as `light.corridor_ceiling_light` (substitution in the YAML) |
+| `bathroom-switch` | `event.bathroom_bathroom_switch_all_off` | – |
 | `wardrobe-switch` | – | – |
 
 All switches also have `Background Brightness` (red LED glow while OFF, default 40%), `Status`, `Restart`, Wi-Fi and uptime diagnostics. Button sensors are internal (not in HA).

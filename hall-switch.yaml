@@ -19,8 +19,8 @@
 # GPIO18    PWM, background brightness of red LEDs when relay OFF
 #
 # HA automations to set up:
-# - event.hall_switch_corridor_light -> toggle the corridor light
-# - event.hall_switch_flat_off       -> turn off everything in the flat
+# - event.hall_hall_switch_corridor_light -> toggle the corridor light
+# - event.hall_hall_switch_flat_off       -> turn off everything in the flat
 # When the corridor light is installed: name its entity light.corridor_ceiling_light,
 # or change corridor_light_entity below and reflash.
 #

@@ -137,7 +137,7 @@ binary_sensor:
           id: all_off_event
           event_type: "press"
 
-# HA entity event.living_room_switch_all_off, fires on every All Off press (for automations)
+# HA entity event.living_room_living_room_switch_all_off, fires on every All Off press (for automations)
 event:
   - platform: template
     name: "All Off"

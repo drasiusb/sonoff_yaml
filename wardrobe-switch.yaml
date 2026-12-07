@@ -22,7 +22,6 @@
 # TODO
 # - After first flash: check buttons toggle on PRESS, not release
 #   (3-gang uses inverted: true; the 2-gang example on the devices page says false)
-# - Button Left/Right sensors: make internal: true (only On while held, useless in HA)
 # - Re-enable Button Right -> Shelf Light toggle once the shelf light is wired
 substitutions:
   device_name: "wardrobe-switch"
@@ -151,6 +150,7 @@ binary_sensor:
 
   - platform: gpio
     name: "Button Left"
+    internal: true
     id: button_left
     pin:
       number: GPIO04
@@ -163,6 +163,7 @@ binary_sensor:
 
   - platform: gpio
     name: "Button Right"
+    internal: true
     id: button_right
     pin:
       number: GPIO15

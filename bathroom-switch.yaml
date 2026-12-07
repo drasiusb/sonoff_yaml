@@ -18,7 +18,6 @@
 # GPIO18    PWM, background brightness of red LEDs when relay OFF
 #
 # TODO
-# - Button Left/Middle/Right sensors: make internal: true (only On while held, useless in HA)
 # - Re-enable Button Middle -> Mirror Light toggle once the mirror light is wired
 substitutions:
   device_name: "bathroom-switch"
@@ -137,6 +136,7 @@ binary_sensor:
 
   - platform: gpio
     name: "Button Left"
+    internal: true
     id: button_left
     pin:
       number: GPIO04
@@ -149,6 +149,7 @@ binary_sensor:
 
   - platform: gpio
     name: "Button Middle"
+    internal: true
     id: button_middle
     pin:
       number: GPIO00
@@ -163,6 +164,7 @@ binary_sensor:
 
   - platform: gpio
     name: "Button Right"
+    internal: true
     id: button_right
     pin:
       number: GPIO15

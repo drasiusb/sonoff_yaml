@@ -24,8 +24,6 @@
 # When the corridor light is installed: name its entity light.corridor_ceiling_light,
 # or change corridor_light_entity below and reflash.
 #
-# TODO
-# - Button Left/Middle/Right sensors: make internal: true (only On while held, useless in HA)
 substitutions:
   device_name: "hall-switch"
   # Corridor light in HA (not installed yet). Middle LED mirrors its state.
@@ -154,6 +152,7 @@ binary_sensor:
 
   - platform: gpio
     name: "Button Left"
+    internal: true
     id: button_left
     pin:
       number: GPIO04
@@ -166,6 +165,7 @@ binary_sensor:
 
   - platform: gpio
     name: "Button Middle"
+    internal: true
     id: button_middle
     pin:
       number: GPIO00
@@ -180,6 +180,7 @@ binary_sensor:
 
   - platform: gpio
     name: "Button Right"
+    internal: true
     id: button_right
     pin:
       number: GPIO15
